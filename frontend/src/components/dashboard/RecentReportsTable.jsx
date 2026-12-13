@@ -8,6 +8,7 @@ import {
   AlertCircle,
   RefreshCw,
   Database,
+  Sparkles,
 } from 'lucide-react'
 import { SeverityBadge, StatusBadge } from '../common/StatusBadge'
 import { ACCIDENT_STATUS_OPTIONS } from '../../utils/accidentNormalizer'
@@ -27,6 +28,9 @@ export default function RecentReportsTable({
   canUpdateStatus = false,
   onStatusChange,
   updatingId = null,
+  canRunAssessment = false,
+  onRunAssessment,
+  assessingId = null,
 }) {
   const [query, setQuery] = useState('')
   const [severityFilter, setSeverityFilter] = useState('All')
@@ -135,12 +139,18 @@ export default function RecentReportsTable({
                 </th>
                 <th className="px-5 py-3">Status</th>
                 <th className="px-5 py-3">Reported</th>
+                {isLiveTable && canRunAssessment && onRunAssessment && (
+                  <th className="px-5 py-3 text-right">AI Triage</th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-10 text-center text-sm text-slate-500">
+                  <td
+                    colSpan={isLiveTable && canRunAssessment && onRunAssessment ? 7 : 6}
+                    className="px-5 py-10 text-center text-sm text-slate-500"
+                  >
                     {emptyMessage}
                   </td>
                 </tr>
@@ -209,6 +219,23 @@ export default function RecentReportsTable({
                         {report.reportedAt}
                       </span>
                     </td>
+                    {isLiveTable && canRunAssessment && onRunAssessment && (
+                      <td className="px-5 py-3.5 text-right">
+                        <button
+                          type="button"
+                          disabled={assessingId !== null}
+                          onClick={() => onRunAssessment(report)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-[#0B1324] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {assessingId === report.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                          )}
+                          {assessingId === report.id ? 'Assessing...' : 'Run AI Assessment'}
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}
